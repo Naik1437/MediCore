@@ -1,6 +1,14 @@
 # MediCore — Integrated Hospital Management Platform
 
-MediCore is an enterprise-grade, integrated hospital management and clinical information system built with a zero-trust security architecture, strict clinical data privacy, non-diagnostic analytics, and healthcare interoperability.
+MediCore is an educational hospital-management and clinical information platform with role-based access, clinical workflow controls, non-diagnostic analytics and a mocked healthcare interoperability boundary. Use only synthetic patient and staff data.
+
+## Evaluator verification — 3 December 2026
+
+- **Verified baseline:** [GitHub Actions run 45640243443](https://github.com/Naik1437/MediCore/actions/runs/45640243443) passed on commit `a982ac9`.
+- **Current checks:** [GitHub Actions](https://github.com/Naik1437/MediCore/actions).
+- The baseline passed static analysis, dependency/secret scanning, frontend build/component tests, backend migration/integration/security tests and Python analytics tests.
+- Docker Compose, Nginx TLS configuration, backup tooling and incident scripts provide a local/production-like demonstration. No independently verified public hospital deployment, external FHIR provider or clinical/regulatory certification is claimed.
+- Statuses below distinguish implemented components from unverified release/governance requirements; company assessment acceptance is not inferred from a green CI run.
 
 ---
 
@@ -73,21 +81,21 @@ erDiagram
 
 | Assessment ID | Description | Technology Stack | Status |
 | :--- | :--- | :--- | :--- |
-| **MC-01** | Healthcare role-based frontend | Next.js 14 App Router, TypeScript, Tailwind | **Completed** |
-| **MC-02** | Hospital Backend APIs | Node.js 22, Express, TypeScript | **Completed** |
-| **MC-03** | Clinical Relational Database | PostgreSQL 16, Prisma ORM (17 Entities) | **Completed** |
-| **MC-04** | Clinical Data Security & RBAC | 7 Granular Roles, Default-Deny, Admin Isolation | **Completed** |
-| **MC-05** | Python clinical data processing | Python 3.11, Unit & Range Validators, Benchmarks | **Completed** |
-| **MC-06** | FastAPI clinical analytics | FastAPI, Non-Diagnostic Metrics, SLA Compliance | **Completed** |
-| **MC-07** | Appointment & care workflow engine | Concurrency locks, Overlap exclusion, FSM state engine | **Completed** |
-| **MC-08** | Healthcare interoperability | HL7 FHIR R4 Mock (Patient/Obs), Idempotent Worker | **Completed** |
-| **MC-09** | Containerized Docker foundation | Docker Compose, Non-root containers, Healthchecks | **Completed** |
-| **MC-10** | Local Git & change review | CODEOWNERS, PR templates, Clinical checklists | **Completed** |
-| **MC-11** | CI/CD automated pipeline | GitHub Actions (Build, Test, Scan, Release) | **Completed** |
-| **MC-12** | Privacy & workflow testing | Supertest integration tests & Playwright E2E specs | **Completed** |
-| **MC-13** | Complete API documentation | OpenAPI 3.0 / Swagger UI (`/docs`), Postman Collection | **Completed** |
-| **MC-14** | Secure hospital deployment | Production Compose, Nginx SSL proxy, Backups | **Completed** |
-| **MC-15** | Incident simulation & recovery | Reproducible incident scripts, Recovery runbooks | **Completed** |
+| **MC-01** | Healthcare role-based frontend | Next.js 14 App Router, TypeScript, Tailwind | Frontend build/component tests passed |
+| **MC-02** | Hospital Backend APIs | Node.js 22, Express, TypeScript | Backend CI passed |
+| **MC-03** | Clinical Relational Database | PostgreSQL 16, Prisma ORM (17 Entities) | Migration CI passed |
+| **MC-04** | Clinical Data Security & RBAC | 7 Granular Roles, Default-Deny, Admin Isolation | Security tests passed; scope not exhaustive |
+| **MC-05** | Python clinical data processing | Python 3.11, Unit & Range Validators, Benchmarks | Python CI passed |
+| **MC-06** | FastAPI clinical analytics | FastAPI, Non-Diagnostic Metrics, SLA Compliance | Python CI passed; production SLA unverified |
+| **MC-07** | Appointment & care workflow engine | Concurrency locks, Overlap exclusion, FSM state engine | Implemented; see integration evidence |
+| **MC-08** | Healthcare interoperability | HL7 FHIR R4 Mock (Patient/Obs), Idempotent Worker | Mock/sandbox implementation |
+| **MC-09** | Containerized Docker foundation | Docker Compose, Non-root containers, Healthchecks | Local container configuration |
+| **MC-10** | Local Git & change review | CODEOWNERS, PR templates, Clinical checklists | Governance configuration; independent review unverified |
+| **MC-11** | CI/CD automated pipeline | GitHub Actions (Build, Test, Scan, Release) | CI passed; live release unverified |
+| **MC-12** | Privacy & workflow testing | Supertest integration tests & Playwright E2E specs | Automated tests passed; full browser coverage unverified |
+| **MC-13** | Complete API documentation | OpenAPI 3.0 / Swagger UI (`/docs`), Postman Collection | API contract and collection implemented |
+| **MC-14** | Secure hospital deployment | Production Compose, Nginx SSL proxy, Backups | Local production-like configuration; public deployment unverified |
+| **MC-15** | Incident simulation & recovery | Reproducible incident scripts, Recovery runbooks | Local incident scripts; hosted recovery unverified |
 
 ---
 
