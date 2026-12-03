@@ -6,7 +6,10 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('--- Seeding MediCore Database with Synthetic Healthcare Data ---');
 
-  const defaultPassword = 'Password123!';
+  const defaultPassword = process.env.DEMO_PASSWORD || 'Password123!';
+  if (process.env.CLOUD_DEMO === 'true' && (!process.env.DEMO_PASSWORD || process.env.DEMO_PASSWORD.length < 16)) {
+    throw new Error('Cloud demo requires a private synthetic password of at least 16 characters.');
+  }
   const passwordHash = await bcrypt.hash(defaultPassword, 10);
 
   // 1. Departments
@@ -431,13 +434,13 @@ async function main() {
   });
 
   console.log('✓ Synthetic seed data successfully loaded for all 7 roles:');
-  console.log('  1. PATIENT: patient@medicore.local / Password123!');
-  console.log('  2. RECEPTIONIST: receptionist@medicore.local / Password123!');
-  console.log('  3. DOCTOR: doctor@medicore.local / Password123!');
-  console.log('  4. NURSE: nurse@medicore.local / Password123!');
-  console.log('  5. LAB_TECHNICIAN: labtech@medicore.local / Password123!');
-  console.log('  6. BILLING_OFFICER: billing@medicore.local / Password123!');
-  console.log('  7. HOSPITAL_ADMIN: admin@medicore.local / Password123!');
+  console.log('  1. PATIENT: patient@medicore.local (password supplied privately)');
+  console.log('  2. RECEPTIONIST: receptionist@medicore.local (password supplied privately)');
+  console.log('  3. DOCTOR: doctor@medicore.local (password supplied privately)');
+  console.log('  4. NURSE: nurse@medicore.local (password supplied privately)');
+  console.log('  5. LAB_TECHNICIAN: labtech@medicore.local (password supplied privately)');
+  console.log('  6. BILLING_OFFICER: billing@medicore.local (password supplied privately)');
+  console.log('  7. HOSPITAL_ADMIN: admin@medicore.local (password supplied privately)');
 }
 
 main()

@@ -158,3 +158,39 @@ jobs:
 
       - name: Run Pytest Suite (MC-05, MC-06, MC-08)
         run: python -m pytest analytics/tests -v
+
+  render-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: medicore
+          POSTGRES_USER: medicore
+          POSTGRES_PASSWORD: medicore
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U medicore" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build hosted demo image
+        run: docker build -f Dockerfile.render -t medicore-render-ci .
+      - name: Smoke-test hosted topology
+        run: |
+          docker run -d --name medicore-render-ci --network host \
+            -e DATABASE_URL=postgresql://medicore:medicore@127.0.0.1:5432/medicore \
+            -e MIGRATION_DATABASE_URL=postgresql://medicore:medicore@127.0.0.1:5432/medicore \
+            -e JWT_SECRET=ci-only-placeholder-jwt-secret-32chars \
+            -e ANALYTICS_SHARED_SECRET=ci-only-placeholder-service-secret \
+            -e ALLOW_DEMO_SEED=true -e DEMO_PASSWORD=synthetic-ci-only-password \
+            medicore-render-ci
+          for i in $(seq 1 120); do
+            if curl -fsS --max-time 5 http://127.0.0.1:10000/api/v1/health/ready && curl -fsS --max-time 5 http://127.0.0.1:10000/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - if: always()
+        run: docker logs --tail 60 medicore-render-ci || true
+      - if: always()
+        run: docker rm -f medicore-render-ci || true
