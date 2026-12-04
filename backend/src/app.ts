@@ -3,7 +3,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import { readFileSync } from 'fs';
-import { join } from 'path';
+import { join, dirname } from 'path';
+import { fileURLToPath } from 'node:url';
 
 import { config } from './config/env.js';
 import { requestIdMiddleware } from './middlewares/requestId.js';
@@ -29,10 +30,12 @@ export function createApp() {
   app.use(express.urlencoded({ extended: true }));
   app.use(requestIdMiddleware);
 
-  // OpenAPI / Swagger Documentation
+  // OpenAPI / Swagger Documentation (ES modules do not supply __dirname).
+  const moduleDir = dirname(fileURLToPath(import.meta.url));
   try {
     const candidatePaths = [
-      join(__dirname, 'docs', 'swagger.json'),
+      join(moduleDir, 'docs', 'swagger.json'),
+      join(moduleDir, '..', 'src', 'docs', 'swagger.json'),
       join(process.cwd(), 'backend', 'src', 'docs', 'swagger.json'),
       join(process.cwd(), 'src', 'docs', 'swagger.json'),
       join(process.cwd(), 'dist', 'docs', 'swagger.json'),
@@ -47,7 +50,7 @@ export function createApp() {
     if (swaggerDocument) {
       app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
       app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-      app.get('/openapi.json', (req, res) => res.json(swaggerDocument));
+      app.get(['/openapi.json', '/api/v1/openapi.json'], (_req, res) => res.json(swaggerDocument));
     }
   } catch (err) {
     // Fallback if running in minimal test environment
