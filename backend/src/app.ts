@@ -2,9 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
-import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'node:url';
+import swaggerDocument from './docs/swagger.json' with { type: 'json' };
 
 import { config } from './config/env.js';
 import { requestIdMiddleware } from './middlewares/requestId.js';
@@ -30,31 +28,15 @@ export function createApp() {
   app.use(express.urlencoded({ extended: true }));
   app.use(requestIdMiddleware);
 
-  // OpenAPI / Swagger Documentation (ES modules do not supply __dirname).
-  const moduleDir = dirname(fileURLToPath(import.meta.url));
-  try {
-    const candidatePaths = [
-      join(moduleDir, 'docs', 'swagger.json'),
-      join(moduleDir, '..', 'src', 'docs', 'swagger.json'),
-      join(process.cwd(), 'backend', 'src', 'docs', 'swagger.json'),
-      join(process.cwd(), 'src', 'docs', 'swagger.json'),
-      join(process.cwd(), 'dist', 'docs', 'swagger.json'),
-    ];
-    let swaggerDocument;
-    for (const p of candidatePaths) {
-      try {
-        swaggerDocument = JSON.parse(readFileSync(p, 'utf8'));
-        if (swaggerDocument) break;
-      } catch {}
-    }
-    if (swaggerDocument) {
-      app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-      app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-      app.get(['/openapi.json', '/api/v1/openapi.json'], (_req, res) => res.json(swaggerDocument));
-    }
-  } catch (err) {
-    // Fallback if running in minimal test environment
-  }
+  // The static JSON import is copied into dist by TypeScript and fails startup
+  // if the build omits the contract, instead of silently disabling the routes.
+  const hostedContract = {
+    ...swaggerDocument,
+    servers: [{ url: '/api/v1', description: 'Current deployment' }, ...swaggerDocument.servers],
+  };
+  app.get(['/openapi.json', '/api/v1/openapi.json'], (_req, res) => res.json(hostedContract));
+  app.use('/docs', swaggerUi.serve, swaggerUi.setup(hostedContract));
+  app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(hostedContract));
 
   // API Version 1 Routes
   app.use(config.apiPrefix, v1Router);

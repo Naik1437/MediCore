@@ -3,7 +3,7 @@
     auto_https off
 }
 :{$PORT:10000} {
-    @api path /api/v1/* /docs*
+    @api path /api/v1/* /docs* /openapi.json
     handle @api {
         reverse_proxy 127.0.0.1:4002
     }
