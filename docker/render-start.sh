@@ -26,7 +26,7 @@ redis-server --bind 127.0.0.1 --save "" --appendonly no --maxmemory 24mb --maxme
 /opt/python/bin/python -m analytics.worker_daemon & pids+=($!)
 (cd backend && PORT=4002 HOST=127.0.0.1 node dist/server.js) & pids+=($!)
 (cd frontend && node ../node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3002) & pids+=($!)
-for uri in http://127.0.0.1:8002/health/live http://127.0.0.1:4002/api/v1/health/ready http://127.0.0.1:3002/; do
+for uri in http://127.0.0.1:8002/health/live http://127.0.0.1:4002/api/v1/health/ready http://127.0.0.1:4002/api/v1/openapi.json http://127.0.0.1:4002/docs/ http://127.0.0.1:3002/; do
   ready=false
   for i in $(seq 1 90); do
     if curl -fsS --max-time 5 "$uri" >/dev/null; then ready=true; break; fi
