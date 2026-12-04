@@ -12,6 +12,13 @@ MediCore is an educational hospital-management and clinical information platform
 
 ---
 
+## Hosted portfolio demo and continuous deployment
+
+- **Live free-tier demo:** [https://medicore-portfolio-demo.onrender.com](https://medicore-portfolio-demo.onrender.com) (verified running on Render on 4 December 2026).
+- **Continuous integration:** [GitHub Actions](https://github.com/Naik1437/MediCore/actions) runs the repository's existing build, test and security checks.
+- **Continuous deployment configuration:** the connected Render service watches `main` and is configured for **After CI Checks Pass**. A subsequent GitHub-triggered deployment must be verified in Render's deployment history; the initial deployment was separately verified live.
+- This is a portfolio/demo environment with synthetic data, not a production or regulatory-certified release. The free service can sleep when idle; first requests may be slow. The production-like local/staging limitations documented below still apply.
+
 ## Architecture Diagram (MC-14)
 
 ```mermaid
